@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>HSB Loyalty – Program redemption limit</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { background: #f8f9fa; }
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.55; color: #202124; background: #f8f9fa; }
+.page { max-width: 1080px; margin: 0 auto; background: #fff; min-height: 100vh; padding: 32px 48px 80px; border-left: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0; }
+h1 { font-size: 26px; font-weight: 400; margin: 0 0 4px; }
+.sub { color: #5f6368; margin: 0 0 20px; }
+h2 { font-size: 20px; font-weight: 400; margin: 28px 0 10px; }
+h3 { font-size: 16px; font-weight: 700; margin: 28px 0 8px; }
+h4 { font-size: 14px; font-weight: 700; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 10px; }
+ul, ol { padding-left: 22px; }
+a.ref { color: #1155cc; text-decoration: none; }
+a.ref:hover { text-decoration: underline; }
+code, pre { font-family: Menlo, Consolas, "Courier New", monospace; font-size: 12.5px; }
+code { background: #f1f4f8; color: #24292f; padding: 1px 5px; border: 1px solid #d8dee6; border-radius: 3px; }
+pre { background: #f6f8fa; color: #24292f; border: 1px solid #d0d7de; border-left: 4px solid #8fa8c4; border-radius: 4px; padding: 10px 14px; line-height: 1.6; overflow-x: auto; margin: 0 0 10px; }
+.note { color: #5f6368; }
+
+.langbar { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: -12px 0 8px; color: #5f6368; font-size: 13px; }
+.langbar select { font: inherit; font-size: 13px; padding: 3px 6px; border: 1px solid #5f6368; border-radius: 4px; background: #fff; color: #202124; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid #dadce0; margin: 0 0 8px; overflow-x: auto; position: sticky; top: 0; background: #fff; z-index: 2; }
+.tabs button { font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; cursor: pointer; color: #5f6368; white-space: nowrap; }
+.tabs button:hover { color: #202124; }
+.tabs button[aria-selected="true"] { color: #202124; font-weight: 700; border-bottom-color: #202124; }
+.panel { display: none; }
+.panel.on { display: block; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; margin: 0 0 12px; table-layout: fixed; }
+th, td { border: 1px solid #dadce0; padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+th { background: #f1f3f4; font-weight: 700; }
+td.c, th.c { font-weight: 700; }
+.scroll > table { min-width: 860px; }
+tr.ev td { background: #3c4043; color: #fff; border-color: #3c4043; padding: 9px 10px; }
+tr.ev .evname { color: #fff; font-size: 15px; background: none; border: 0; }
+tr.ev .evmeta { color: #dadce0; margin-left: 12px; }
+.evblock { margin: 0 0 28px; }
+.evblock table { margin: 0; }
+tr.evd td { background: #fafafa; }
+dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 12px; margin: 0; align-items: start; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+ul.rules { margin: 0; padding-left: 18px; }
+ul.rules li { margin-bottom: 4px; }
+ol.conds { margin: 4px 0 10px; padding-left: 22px; }
+ol.conds li { margin-bottom: 5px; }
+
+.flowv { position: relative; margin: 4px 0 10px; padding-left: 32px; }
+.flowv .fstage { position: relative; }
+.flowv .fstage::before { content: ""; position: absolute; left: -28px; top: 10px; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 2px solid #3c4043; box-sizing: border-box; }
+.flowv .fstage::after { content: ""; position: absolute; left: -22px; top: 24px; bottom: -6px; width: 2px; background: #5f6368; }
+.flowv .fstage:last-child::after { display: none; }
+.fstage { border: 1px solid #5f6368; display: grid; grid-template-columns: 250px 1fr; }
+.fhead { padding: 10px 12px; background: #f8f9fa; border-right: 1px solid #dadce0; }
+.ft { font-weight: 700; margin-bottom: 4px; }
+.fd { color: #3c4043; margin-bottom: 4px; }
+table.fmsg { margin: 0; border: 0; }
+table.fmsg td, table.fmsg th { border-width: 0 0 1px 0; }
+table.fmsg tr:last-child td { border-bottom: 0; }
+table.fmsg td.c, table.fmsg th.c { width: 54px; font-weight: 700; }
+.fbody { min-width: 0; }
+.fspec { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center; padding: 8px 12px; border-bottom: 1px solid #dadce0; background: #fcfcfc; }
+.fnote { grid-column: 1 / -1; border-top: 1px solid #5f6368; padding: 10px 12px; background: #fffdf5; }
+.pending { background: #fff2cc; border: 1px solid #e0c060; padding: 0 5px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.down { margin: 0 0 10px -32px; width: 22px; text-align: center; color: #3c4043; font-size: 11px; line-height: 12px; padding: 5px 0 0; position: relative; }
+
+@media (max-width: 720px) {
+  .page { padding: 20px 16px 60px; border: 0; }
+  dl { grid-template-columns: 1fr; }
+  .fstage { grid-template-columns: 1fr; }
+  .fhead { border-right: 0; border-bottom: 1px solid #dadce0; }
+}
+@media print {
+  .tabs { display: none; }
+  .panel { display: block !important; }
+  .page { border: 0; max-width: none; }
+}
+/* Review highlight: yellow = previous round, purple = current round (off when REVIEW=False) */
+.upd { background: #fff6b0; }
+.upd td, .upd th, .upd dt, .upd dd, .upd li { background: #fff6b0; }
+.upd2 { background: #e7d9ff; }
+.upd2 td, .upd2 th, .upd2 dt, .upd2 dd, .upd2 li { background: #e7d9ff; }
+.updbanner { background: #fff6b0; border: 1px solid #e0c060; padding: 6px 10px; margin: 0 0 12px; font-weight: 700; }
+
+/* API index + Spec popup */
+table.apiidx td { vertical-align: middle; }
+.specbtn { font: inherit; font-size: 13px; background: #f1f3f4; border: 1px solid #dadce0; border-radius: 4px; padding: 4px 10px; cursor: pointer; color: #1155cc; white-space: nowrap; }
+.specbtn:hover { background: #e8eaed; }
+.specbtn.mini { font-size: 12px; padding: 2px 8px; }
+.modal { position: fixed; inset: 0; background: rgba(32,33,36,0.5); display: flex; align-items: center; justify-content: center; padding: 0; z-index: 10; }
+.modal[hidden] { display: none; }
+.modal-box { background: #fff; width: 80vw; height: 80vh; border: 1px solid #dadce0; border-radius: 8px; display: flex; flex-direction: column; }
+.modal-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #dadce0; background: #fff; }
+.modal-top span { font-family: Menlo, Consolas, monospace; font-weight: 700; }
+.modal-top button { font: inherit; font-size: 22px; line-height: 1; background: none; border: 1px solid #dadce0; border-radius: 4px; cursor: pointer; color: #202124; padding: 2px 12px; }
+.modal-top button:hover { background: #f1f3f4; }
+.modal-body { flex: 1; overflow-y: auto; padding: 16px 22px 28px; }
+.specsec { margin: 0 0 16px; }
+.specsec h4 { margin: 0 0 6px; }
+.specmeta { color: #5f6368; margin: 0 0 10px; }
+
+.rvnew { background: #e7d9ff; }
+details { margin: 0 0 12px; } summary { cursor: pointer; color: #1155cc; margin: 0 0 6px; }
+.todo { color: #5f6368; border: 1px dashed #bdc1c6; padding: 14px; background: #fafafa; }
+
+pre.sql { background: #0d1117; color: #e6edf3; border: 1px solid #30363d; border-left: 4px solid #388bfd;
+          border-radius: 6px; padding: 14px 16px; line-height: 1.6; font-size: 12.5px; overflow-x: auto; }
+pre.sql .sk { color: #ff7b72; font-weight: 700; }
+pre.sql .sf { color: #d2a8ff; }
+pre.sql .sy { color: #79c0ff; }
+pre.sql .ss { color: #a5d6ff; }
+pre.sql .sn { color: #79c0ff; }
+pre.sql .sp { color: #ffa657; font-weight: 700; }
+pre.sql .si { color: #7ee787; }
+pre.sql .sr { color: #ffa657; font-weight: 700; }
+pre.sql .sv { color: #3fb950; font-weight: 700; }
+pre.sql .sc { color: #8b949e; font-style: italic; }
+pre.sql .sm { color: #f2f23c; font-weight: 700; }
+
+.page:has(#canvas.on) { max-width: none; padding-bottom: 0; }
+#canvas.on { margin: 0 -48px; }
+.cv-view { --cy: #22d3ee; --cyd: #6ef0fb; color-scheme: dark; position: relative; overflow: hidden; height: 600px; background-color: #262626; cursor: grab;
+  border-top: 1px solid #dadce0; outline: none; touch-action: none; }
+.cv-view.panning, .cv-view.space { cursor: grabbing; user-select: none; }
+.cv-view.space .cv-sel { cursor: grabbing; }
+.cv-world { position: absolute; left: 0; top: 0; width: max-content; transform-origin: 0 0; display: flex; flex-direction: column; gap: 160px; align-items: flex-start; }
+.cv-frame { flex: none; width: max-content; position: relative; background: #121212; border: 0; border-radius: 6px; padding: 48px 64px 72px 0; min-width: 2100px; }
+.cv-edges { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.cv-fhead { display: flex; align-items: center; gap: 36px; margin: 0 0 72px 64px; cursor: text; }
+.cv-flabel { white-space: nowrap; background: #6ef0fb; color: #111; font-weight: 700; font-size: 26px; padding: 10px 34px; border-radius: 22px; }
+.cv-ftitle { white-space: nowrap; color: var(--cy); font-size: 34px; font-weight: 600; }
+.cv-fname { color: #f2f23c; }
+.cv-body code.cv-key, .cv-ins code.cv-key { background: #12383d; color: #6ef0fb; border: 1px solid #1f5c63; font-weight: 600; }
+.cv-body code.cv-err, .cv-ins code.cv-err { background: #3a2208; color: #fb923c; border: 1px solid #7c3f12; font-weight: 600; }
+.cv-desc { color: #94a3ad; font-weight: 400; }
+.cv-desc code { font-weight: 400; }
+.cv-crit { padding: 3px 0 0 28px; }
+.cv-irow:has(.cv-crit) { margin-bottom: 12px; }
+.cv-i0 { color: #fff; font-size: 17px; }
+.cv-row { display: flex; align-items: flex-start; margin: 0 0 104px; }
+.cv-row.fork { padding-top: 48px; margin-bottom: 152px; }   /* rẽ nhánh / gộp nhánh: thêm khoảng trống trên và dưới */
+.cv-row:last-child { margin-bottom: 0; }
+.cv-note { flex: none; width: 300px; padding: 4px 22px 0 0; text-align: right; color: var(--cyd); font-size: 13.5px; font-weight: 600; line-height: 1.45; cursor: text; }
+.cv-lane { flex: none; }
+.cv-lane.half { width: 560px; }
+.cv-step { display: flex; align-items: flex-start; gap: 16px; max-width: 1100px; }
+.cv-badge { flex: none; min-width: 38px; height: 38px; padding: 0 4px; border: 3px solid var(--cy); border-radius: 9px; background: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #111; position: relative; z-index: 1; }
+.cv-body { padding-top: 6px; cursor: text; }
+.cv-title { color: var(--cyd); font-weight: 700; font-size: 15px; line-height: 1.45; max-width: 560px; }
+.cv-lane:not(.half) .cv-title { max-width: 900px; }
+.cv-title code { font-weight: 600; font-size: 13px; color: #fff; background: #2b2b2b; border-color: #444; }
+.cv-tb { color: #f2f23c; }
+.cv-q { color: #b794f6; }
+.cv-v { color: #4ade80; font-family: Menlo, Consolas, monospace; font-size: 13.5px; }
+.cv-card { display: flex; gap: 56px; min-width: 2100px; width: max-content; background: #121212; border: 0; border-radius: 0; padding: 46px 46px; }
+.cv-cleft { flex: none; width: 660px; cursor: text; }
+.cv-spill { display: inline-block; width: 324px; background: #6ef0fb; color: #111; font-weight: 700; font-size: 22px; text-align: center; padding: 18px 0; border-radius: 8px; }
+.cv-ctitle { color: #fff; font-size: 36px; margin: 26px 0 8px; }
+.cv-cname { color: #f2f23c; font-size: 40px; overflow-wrap: anywhere; line-height: 1.3; }
+.cv-md { display: inline-block; margin-top: 18px; padding: 10px 18px; border: 1px solid #6ef0fb; border-radius: 8px; color: #6ef0fb; font-size: 22px; text-decoration: none; }
+.cv-md:hover { background: #6ef0fb; color: #111; }
+.cv-ai { position: absolute; left: 12px; top: 12px; z-index: 6; max-width: 460px; background: #1f1f1f; color: #e5e5e5; border: 1px solid #3a3a3a; border-radius: 6px; padding: 4px; font-size: 12.5px; cursor: default; }
+.cv-ai .cv-aibtn, .cv-ai .cv-aiguidebtn { font: inherit; background: none; border: 0; border-radius: 4px; padding: 4px 8px; cursor: pointer; color: #e5e5e5; }
+.cv-ai .cv-aibtn:hover, .cv-ai .cv-aiguidebtn:hover { background: #333; }
+.cv-aipanel { display: none; margin-top: 4px; max-height: calc(100vh - 260px); overflow: auto; }
+.cv-ai.open .cv-aipanel { display: block; }
+.cv-ainote { padding: 6px 10px; color: #a3a3a3; font-size: 11.5px; border-bottom: 1px solid #3a3a3a; }
+.cv-aitop { display: flex; gap: 6px; padding: 6px 4px; border-bottom: 1px solid #3a3a3a; }
+.cv-aiall { flex: 1; text-align: center; padding: 6px 8px; border-radius: 4px; background: #6ef0fb; color: #111; font-weight: 700; text-decoration: none; }
+.cv-aiall:hover { background: #a5f6fc; }
+.cv-ai .cv-aiguidebtn { border: 1px solid #6ef0fb; color: #6ef0fb; }
+.cv-ai.guide .cv-aiguidebtn { background: #6ef0fb; color: #111; }
+.cv-aiguide { padding: 8px 10px; border-bottom: 1px solid #3a3a3a; line-height: 1.5; }
+.cv-aiguide p { margin: 6px 0 2px; } .cv-aiguide ul, .cv-aiguide ol { margin: 2px 0 6px; padding-left: 18px; }
+.cv-aiguide code { background: #2b2b2b; padding: 0 4px; border-radius: 3px; color: #f2f23c; }
+.cv-aih { font-weight: 700; color: #6ef0fb; }
+.cv-ailist { display: flex; flex-direction: column; padding: 4px 0; }
+.cv-airow { display: flex; flex-direction: column; padding: 5px 8px; border-radius: 4px; text-decoration: none; color: #e5e5e5; }
+.cv-airow:hover { background: #333; }
+.cv-ain { color: #6ef0fb; } .cv-aid { color: #a3a3a3; font-size: 11.5px; }
+.cv-cright { flex: 1; background: #1f1f1f; padding: 38px 56px; min-height: 258px; cursor: text; }
+.cv-task { display: flex; gap: 32px; align-items: flex-start; margin: 0 0 26px; }
+.cv-task:last-child { margin-bottom: 0; }
+.cv-tpill { flex: none; min-width: 80px; text-align: center; background: #6ef0fb; color: #111; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 7px; }
+.cv-task ul { margin: 6px 0 0; padding-left: 14px; color: #6ef0fb; font-size: 15px; }
+.cv-task li { margin: 0 0 12px; }
+.cv-task li b { color: #fff; font-weight: 400; }
+.cv-task li code { background: #2b2b2b; color: #fff; border-color: #444; }
+.cv-task a.ref { color: #fff; text-decoration: underline; }
+.cv-flowcard .cv-flowpanel { flex: none; width: max-content; min-width: 1290px; padding: 56px 72px 80px 0; }
+.cv-panels { display: flex; gap: 56px; align-items: flex-start; }
+.cv-scope { position: relative; }
+.cv-row.split .cv-lane > .cv-row:last-child { margin-bottom: 0; }
+.cv-flowcard .cv-fhead { margin: 0 0 80px 72px; gap: 32px; }
+.cv-tpill.big { font-size: 15px; padding: 12px 30px; border-radius: 10px; }
+.cv-flowcard .cv-ftitle { font-size: 22px; font-weight: 500; }
+.cv-flowcard .cv-note { width: 340px; padding-right: 140px; }   /* chừa chỗ cho đường vòng lặp nét đứt */
+.cv-step.hasbody { max-width: none; }
+.cv-bslot { flex: none; width: 64px; display: flex; justify-content: center; }
+.cv-body pre.sql { margin: 18px 0 0; font-size: 13px; line-height: 1.6; background: #0d1117; border-left: 1px solid #30363d; width: max-content; min-width: 900px; max-width: none; overflow: visible; }
+.cv-body pre.sql { position: relative; }
+.cv-qbtn { position: absolute; right: 14px; width: 22px; height: 22px; margin-top: -1px; border-radius: 50%; border: 1.5px solid #22d3ee;
+  background: #0d1117; color: #22d3ee; font: 700 13px/1 Arial, sans-serif; cursor: pointer; padding: 0; user-select: none; }
+.cv-qbtn:hover, .cv-qbtn.on { background: #22d3ee; color: #111; }
+.tl-pop { position: fixed; z-index: 50; background: #121212; border: 1px solid #3a3a3a; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.55); padding: 10px 14px 14px; }
+.tl-pop[hidden] { display: none; }
+.tl-pophead { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; }
+.tl-poptitle { color: #22d3ee; font: 700 14px Arial, sans-serif; }
+.tl-popx { display: none; background: none; border: 0; color: #e5e7eb; font-size: 22px; line-height: 1; cursor: pointer; padding: 0 4px; }
+.tl-pop.pinned .tl-popx { display: block; }
+.tl-pop svg { display: block; width: 100%; height: auto; }
+.cv-ins { margin: 18px 0 0; background: #0b2a2e; border: 1px solid #1f5c63; border-radius: 10px; padding: 16px 20px; width: max-content; min-width: 620px;
+  font-size: 14px; line-height: 1.5; color: #e5e7eb; }
+.cv-ihead { color: #6ef0fb; margin: 0 0 12px; }
+.cv-irow { margin: 0 0 9px; }
+.cv-irow.multi { font-family: Menlo, Consolas, monospace; font-size: 12.5px; white-space: pre; }
+.cv-icol { color: #6ef0fb; }
+.cv-ilab { color: #9ca3af; }
+.cv-cmt { color: #8b949e; font-style: italic; }
+.cv-ins .cv-q { color: #b794f6; }
+.cv-ins .cv-tb { color: #f2f23c; }
+.cv-ins .cv-v { font-size: 13px; }
+.cv-warn { margin: 18px 0 0; background: #3a2a05; border: 1px solid #7a5a12; border-radius: 10px; padding: 12px 18px; color: #f5c451;
+  font-weight: 600; font-size: 13.5px; width: max-content; max-width: 1100px; line-height: 1.55; }
+.cv-warn .cv-wtitle { margin: 0 0 6px; }
+.cv-warn code { background: #4a3608; color: #ffe08a; border-color: #7a5a12; }
+.cv-nav { position: absolute; right: 12px; top: 12px; background: #1f1f1f; color: #e5e5e5; border: 1px solid #3a3a3a; border-radius: 6px; padding: 4px; z-index: 5; font-size: 12.5px; cursor: default; }
+.cv-nav .cv-navlist { display: none; flex-direction: column; gap: 2px; margin-top: 4px; }
+.cv-nav.open .cv-navlist { display: flex; }
+.cv-nav button, .cv-zoom button { font: inherit; background: none; border: 0; border-radius: 4px; padding: 4px 8px; cursor: pointer; color: #e5e5e5; text-align: left; }
+.cv-nav button:hover, .cv-zoom button:hover { background: #333; }
+.cv-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 2px; background: #1f1f1f; border: 1px solid #3a3a3a;
+  border-radius: 6px; padding: 4px; z-index: 5; font-size: 13px; cursor: default; }
+.cv-zoom .cv-pct { min-width: 56px; text-align: center; }
+.cv-help { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: #a3a3a3; background: #1f1f1f;
+  border: 1px solid #3a3a3a; border-radius: 4px; padding: 3px 8px; z-index: 5; cursor: default; }
+
+/* ---- mock app screen (step 0) ---- */
+.ph-stage { margin: 20px 0 4px; }
+.ph-cap { color: #9aa3ad; font-size: 12.5px; margin: 0 0 14px; max-width: 560px; line-height: 1.55; }
+.ph-cap b { color: #cdd6e6; }
+.ph { width: 300px; border-radius: 42px; background: #0f0f0f; padding: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.55); zoom: .5; }
+.ph-scr { background: #f4f5f8; border-radius: 32px; overflow: hidden; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #15171c; }
+.ph-sb { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 4px; font-size: 12px; font-weight: 800; }
+.ph-sb .dots { letter-spacing: 1px; }
+.ph-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px 10px; }
+.ph-ttl { font-size: 20px; font-weight: 800; }
+.ph-coin { display: inline-flex; align-items: center; gap: 5px; background: #e9edff; color: #2f5bff; font-weight: 800; font-size: 13px; padding: 5px 11px; border-radius: 20px; }
+.ph-coin i { width: 13px; height: 13px; border-radius: 50%; background: #2f5bff; display: inline-block; }
+.ph-body { padding: 0 14px 12px; }
+.ph-sh { display: flex; align-items: center; justify-content: space-between; margin: 14px 2px 9px; }
+.ph-sh b { font-size: 14px; font-weight: 800; }
+.ph-sh span { font-size: 11px; color: #8a8f98; }
+.ph-fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ph-fomo { background: #fff; border: 1px solid #ececf0; border-radius: 14px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.ph-im { background: #eceef4; border-radius: 10px; height: 62px; display: flex; align-items: center; justify-content: center; color: #b4b8c2; font-size: 10px; position: relative; }
+.ph-off { position: absolute; top: 5px; left: 5px; background: #ff3b5c; color: #fff; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 5px; }
+.ph-nm { font-size: 11.5px; font-weight: 700; margin: 7px 0 3px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ph-prc { display: flex; align-items: baseline; gap: 5px; }
+.ph-old { color: #aeb2bb; text-decoration: line-through; font-size: 10px; }
+.ph-new { color: #15171c; font-weight: 800; font-size: 13px; }
+.ph-cd { margin-top: 6px; background: #fff3e0; color: #b26a00; font-size: 9.5px; font-weight: 800; text-align: center; border-radius: 6px; padding: 3px 0; }
+.ph-earn { margin-top: 5px; background: #2f5bff; color: #fff; font-size: 10px; font-weight: 700; text-align: center; border-radius: 9px; padding: 6px 0; }
+.ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ph-card { background: #fff; border: 1px solid #ececf0; border-radius: 14px; padding: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.ph-card .ph-im { height: 74px; }
+.ph-pts { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 12.5px; margin-top: 5px; }
+.ph-pts i { width: 12px; height: 12px; border-radius: 50%; background: #2f5bff; display: inline-block; }
+.ph-tab { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid #ececf0; padding: 10px 0 13px; }
+.ph-tab div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #9aa0a6; }
+.ph-tab b { color: #2f5bff; }
+.ph-tab s { width: 18px; height: 18px; border-radius: 6px; background: #e4e8f2; display: block; }
+.ph-tab b s { background: #2f5bff; }
+/* region outlines inside the screen + right-side annotations */
+.spec { display: flex; gap: 30px; align-items: stretch; margin: 20px 0 4px; }
+.ph-tier { border: 1.5px dashed var(--c); border-radius: 12px; padding: 11px 8px 8px; margin: 8px 0 0; position: relative; }
+.ph-tier.p1 { --c: #0bb7c9; } .ph-tier.p2 { --c: #15a855; } .ph-tier.p3 { --c: #8b5cf6; }
+.ph-tag { position: absolute; top: -10px; right: 10px; background: var(--c); color: #fff; font: 800 10px system-ui, sans-serif; padding: 2px 8px; border-radius: 5px; z-index: 2; }
+.spec-notes { display: flex; flex-direction: column; justify-content: space-around; gap: 16px; max-width: 380px; padding: 56px 0 24px; }
+.nt { border-left: 4px solid var(--c); background: #161616; border-radius: 0 10px 10px 0; padding: 11px 15px; position: relative; }
+.nt.p1 { --c: #22d3ee; } .nt.p2 { --c: #4ade80; } .nt.p3 { --c: #b794f6; }
+.nt::before { content: "←"; position: absolute; left: -24px; top: 11px; color: var(--c); font: 800 17px system-ui, sans-serif; }
+.nt-h { color: var(--c); font: 800 13.5px system-ui, sans-serif; margin: 0 0 5px; }
+.nt-b { color: #9aa3ad; font-size: 12px; line-height: 1.55; }
+.nt-b b { color: #cdd6e6; }
+.nt-b code { background: #2b2b2b; color: #f2f23c; padding: 0 4px; border-radius: 3px; font-size: 11px; }
+/* ---- external region leaders beside the phone ---- */
+.spec { display: flex; gap: 8px; align-items: stretch; }
+.leadcol { position: relative; width: 460px; flex: none; align-self: stretch; }
+.lead { position: absolute; left: 0; }
+.lead::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; background: var(--c); border-radius: 2px; }
+.lead::after { content: ""; position: absolute; left: 0; top: 50%; width: 70px; border-top: 2px solid var(--c); }
+.lead.p1 { --c: #22d3ee; top: 10%; height: 25%; } .lead.p2 { --c: #4ade80; top: 38%; height: 35%; } .lead.p3 { --c: #b794f6; top: 73%; height: 23%; }
+.lx { position: absolute; left: 82px; top: 50%; transform: translateY(-50%); width: 360px; max-width: 360px; }
+.lx b { color: var(--c); font: 700 12px system-ui, sans-serif; }
+.lx div { color: #8b929c; font-size: 10px; font-weight: 400; line-height: 1.5; margin-top: 4px; }
+.lx code { background: #2b2b2b; color: #f2f23c; padding: 0 3px; border-radius: 3px; font-size: 9.5px; }
+
+.cv-desc { color: #94a3ad; font-weight: 400; }
+.cv-desc code { font-weight: 400; }
+.cv-crit { padding: 3px 0 0 28px; }
+.cv-irow:has(.cv-crit) { margin-bottom: 12px; }
+
+.mddoc { max-width: 980px; }
+.mddoc h2 { font-size: 22px; font-weight: 400; margin: 8px 0 12px; }
+.mddoc h3 { font-size: 17px; font-weight: 700; margin: 26px 0 8px; }
+.mddoc h4 { font-size: 14px; font-weight: 700; margin: 20px 0 6px; }
+.mddoc p { margin: 0 0 10px; }
+.mddoc ul, .mddoc ol { margin: 0 0 12px; padding-left: 22px; }
+.mddoc li { margin-bottom: 5px; }
+.mddoc li > ul { margin: 5px 0 0; }
+.mddoc table { table-layout: auto; }
+.mddoc td, .mddoc th { vertical-align: top; }
+.mddoc pre.sql { margin: 0 0 14px; }
+
+.sub code { background: #f1f3f4; padding: 0 4px; border-radius: 3px; }
+.mddoc td:first-child code { white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>HSB Loyalty – Program redemption limit</h1>
+  <p class="sub">Per-program limits on Coin redemption: one limit per redemption and one limit per day. Updated: 2026-12-02.</p>
+  <nav class="tabs" role="tablist"><button type="button" role="tab" data-tab="data" aria-selected="true">1. Data model</button><button type="button" role="tab" data-tab="canvas" aria-selected="false">2. Logic (Canvas)</button></nav>
+  <section class="panel on" id="data" role="tabpanel"><div class="mddoc"><h2 id="d-1">1. Data model</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th>Table</th><th>Used for</th><th>One row is</th></tr></thead><tbody><tr><td>1.1</td><td><code>point_program</code> (+2 columns)</td><td>The 2 redemption limits, and the program timezone that defines "one day"</td><td>1 program</td></tr><tr><td>1.2</td><td><code>point_redemption_transaction</code> (+1 index)</td><td>Index for the daily sum of the redeem API</td><td>1 partner redemption</td></tr></tbody></table></div>
+<h3 id="d-1-1">1.1 <code>point_program</code>: the 2 limits and the program timezone</h3>
+<div class="scroll"><table><thead><tr><th>Column</th><th>Type, default</th><th>Meaning</th></tr></thead><tbody><tr><td><code>tz_minutes</code></td><td>int NOT NULL, 420</td><td><strong>Already exists. Do not add it again.</strong><br>Program timezone, as an offset from UTC in minutes (420 = GMT+7).<br>New: editable through <code>program/add</code> and <code>program/edit</code>.<br>New: defines "one day" for <code>redeem_point_limit_per_day</code> = local 00:00:00 up to (not including) the next local 00:00:00.</td></tr><tr><td><code>redeem_point_limit_per_txn</code></td><td>bigint, NULL</td><td>The most Coin a client can spend in <strong>one</strong> redemption.<br>NULL = no limit. Otherwise 1 … 100000000.<br>Request Coin &gt; this value → rejected. Equal is allowed.</td></tr><tr><td><code>redeem_point_limit_per_day</code></td><td>bigint, NULL</td><td>The most Coin a client can spend on redemptions in <strong>one day</strong>.<br>NULL = no limit. Otherwise 1 … 100000000.<br>Used today = Coin of the client's redemptions today, from all partners, refunded ones not counted.<br>Used today + request Coin &gt; this value → rejected. Equal is allowed.</td></tr></tbody></table></div>
+<details class="ddl"><summary>DDL change (ALTER). Adds the 2 limit columns only.</summary><pre class="sql"><span class="sk">ALTER</span> <span class="sk">TABLE</span> <span class="si">`point_program`</span>
+  <span class="sk">ADD</span> COLUMN <span class="si">`redeem_point_limit_per_txn`</span> <span class="sy">bigint</span> <span class="sk">DEFAULT</span> <span class="sk">NULL</span>
+    <span class="sk">COMMENT</span> <span class="ss">'单笔兑换积分上限；NULL=不限制'</span>,
+  <span class="sk">ADD</span> COLUMN <span class="si">`redeem_point_limit_per_day`</span> <span class="sy">bigint</span> <span class="sk">DEFAULT</span> <span class="sk">NULL</span>
+    <span class="sk">COMMENT</span> <span class="ss">'每日兑换积分上限(按 tz_minutes 的当天计算，所有合作方合计，仅计 status=1)；NULL=不限制'</span>;</pre></details>
+<h3 id="d-1-2">1.2 <code>point_redemption_transaction</code>: index (suggestion only)</h3>
+<p>The redeem API now sums the client's redemptions of today across all partners, filtered by <code>client_id</code>, <code>status</code>, <code>create_date</code>. The existing index <code>idx_partner_order_daily_limit</code> starts with <code>external_system</code>, so it cannot serve this sum, and MySQL would read the whole table. Suggested index:</p>
+<details class="ddl"><summary>DDL</summary><pre class="sql"><span class="sk">ALTER</span> <span class="sk">TABLE</span> <span class="si">`point_redemption_transaction`</span>
+  <span class="sk">ADD</span> <span class="sk">KEY</span> <span class="si">`idx_client_daily_limit`</span> (<span class="si">`client_id`</span>,<span class="si">`status`</span>,<span class="si">`create_date`</span>);</pre></details></div></section><section class="panel" id="canvas" role="tabpanel">
+<div class="cv-view" tabindex="0">
+  <div class="cv-world"><div class="cv-frame cv-card" id="f-s1"><div class="cv-cleft cv-sel"><div class="cv-spill">Story 1</div><div class="cv-ctitle">Add Column (ALTER)</div><div class="cv-cname">point_program</div></div><div class="cv-cright cv-sel"><div class="cv-task"><span class="cv-tpill">Task 1</span><ul><li>Add the 2 limit columns <b>“redeem_point_limit_per_txn”</b> and <b>“redeem_point_limit_per_day”</b> to <code>point_program</code>.</li><li><code>tz_minutes</code> already exists: do not add it again.</li><li>Read the ALTER from this doc: <a class="ref" href="#d-1-1">tab 1 → 1.1</a>.</li></ul></div></div></div><div class="cv-frame cv-card" id="f-s2"><div class="cv-cleft cv-sel"><div class="cv-spill">Story 2</div><div class="cv-ctitle">Index (suggestion)</div><div class="cv-cname">point_redemption_transaction</div></div><div class="cv-cright cv-sel"><div class="cv-task"><span class="cv-tpill">Note</span><ul><li>Suggested index for the daily sum of the redeem API.</li><li>Details: <a class="ref" href="#d-1-2">tab 1 → 1.2</a>.</li></ul></div></div></div><div class="cv-frame cv-card cv-flowcard" id="f-add" data-edges='[["0", "1"], ["1", "1.1"], ["1", "1.2"], ["1.1", "2"]]'><svg class="cv-edges" aria-hidden="true"></svg><div class="cv-cleft cv-sel"><div class="cv-spill">Story 3</div><div class="cv-ctitle">API</div><div class="cv-cname">POST /admin/program/add</div></div><div class="cv-cright cv-flowpanel"><div class="cv-fhead cv-sel"><span class="cv-tpill big">Smart CRM</span><span class="cv-ftitle">Admin API (change): <span class="cv-fname">POST /admin/program/add</span></span></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step free" data-step="f-add:0"><div class="cv-bslot"><div class="cv-badge">0</div></div><div class="cv-body cv-sel"><div class="cv-title"><span class="cv-i0">What this change does</span><br>• The existing API <code>POST /admin/program/add</code> creates a program on the Smart CRM program form<br>• Add 3 fields: the program timezone and the 2 redemption limits (tab 1 → 1.1)<br>• Nothing else in this API changes: client group checks, program name check, the <code>promo_client_group</code> insert and the response stay as today<div class="cv-ins"><div class="cv-ihead">Request (the 3 last fields are new)</div><div class="cv-irow multi">{
+  "programName": "HSB Loyalty",
+  "programDescription": "HSB client loyalty program",
+  "cashCurrency": "USD",
+  "displayHideBookType": 0,
+  "clientGroup": "HSB_VIP",
+  "tzMinutes": 420,
+  "redeemPointLimitPerTxn": 100000,
+  "redeemPointLimitPerDay": null
+}</div></div></div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step  hasbody" data-step="f-add:1"><div class="cv-bslot"><div class="cv-badge">1</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: validate the 3 new fields</div><div class="cv-ins"><div class="cv-ihead">New request fields and their checks</div><div class="cv-irow"><span class="cv-icol">1- <code class="cv-key">request.tzMinutes</code> <code>Integer @NotNull @Min(-720) @Max(840)</code></span><div class="cv-desc"><div class="cv-crit">null → <code class="cv-err">ERROR_FIELD_REQUIRED</code></div><div class="cv-crit">decimal (e.g. 420.5) → <code class="cv-err">ERROR_FIELD_NOT_WHOLE_NUMBER</code></div><div class="cv-crit">outside −720 … 840 → <code class="cv-err">ERROR_FIELD_OUT_OF_RANGE</code> <code>{min: -720, max: 840}</code></div><div class="cv-crit">not a multiple of 15 → <code class="cv-err">ERROR_TZ_MINUTES_NOT_MULTIPLE_OF_15</code>: add this check to <code>firstAddFieldError</code>, after its last existing check</div></div></div><div class="cv-irow"><span class="cv-icol">2- <code class="cv-key">request.redeemPointLimitPerTxn</code> <code>Long @Min(1) @Max(100000000)</code></span><div class="cv-desc"><div class="cv-crit">null or not sent = no limit → saved as NULL</div><div class="cv-crit">decimal → <code class="cv-err">ERROR_FIELD_NOT_WHOLE_NUMBER</code></div><div class="cv-crit">outside 1 … 100000000 → <code class="cv-err">ERROR_FIELD_OUT_OF_RANGE</code> <code>{min: 1, max: 100000000}</code></div></div></div><div class="cv-irow"><span class="cv-icol">3- <code class="cv-key">request.redeemPointLimitPerDay</code> <code>Long @Min(1) @Max(100000000)</code></span><div class="cv-desc"><div class="cv-crit">same as <code class="cv-key">redeemPointLimitPerTxn</code></div><div class="cv-crit">no cross-check between the 2 limits</div></div></div></div></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step " data-step="f-add:1.1"><div class="cv-bslot"><div class="cv-badge">1.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF valid<br>→ continue as today, then go to step 2</div></div></div></div><div class="cv-lane"><div class="cv-step end" data-step="f-add:1.2"><div class="cv-bslot"><div class="cv-badge">1.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF not valid<br>→ return <code class="cv-err">ERROR_INVALID_FIELDS</code> with this 1 error in <code>result.errors</code> (<code>[{field, code, params}]</code>)</div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step end hasbody" data-step="f-add:2"><div class="cv-bslot"><div class="cv-badge">2</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: insert the program with the 3 new columns<br>Add the 3 fields to <code>PointProgram</code> and to the SQL of <code>insertProgram</code>. The response stays as today</div><div class="cv-ins"><div class="cv-ihead">Insert new row to point_program<br>(request + <span class="cv-v">{{currentUser}}</span>)</div><div class="cv-irow"><span class="cv-icol">1- program_name</span> = <span class="cv-ilab">Insert:</span> request.programName</div><div class="cv-irow"><span class="cv-icol">2- program_description</span> = <span class="cv-ilab">Insert:</span> request.programDescription</div><div class="cv-irow"><span class="cv-icol">3- enabled</span> = <span class="cv-ilab">Insert:</span> 1</div><div class="cv-irow"><span class="cv-icol">4- cash_currency</span> = <span class="cv-ilab">Insert:</span> request.cashCurrency</div><div class="cv-irow"><span class="cv-icol">5- kpi_name_point_multiplier</span> = <span class="cv-ilab">Insert:</span> NULL</div><div class="cv-irow"><span class="cv-icol">6- display_hide_book_type</span> = <span class="cv-ilab">Insert:</span> request.displayHideBookType</div><div class="cv-irow"><span class="cv-icol">7- create_date</span> = <span class="cv-ilab">Insert:</span> now()</div><div class="cv-irow"><span class="cv-icol">8- create_user</span> = <span class="cv-ilab">Insert:</span> <span class="cv-v">{{currentUser}}</span></div><div class="cv-irow"><span class="cv-icol">9- update_date</span> = <span class="cv-ilab">Insert:</span> now()</div><div class="cv-irow"><span class="cv-icol">10- update_user</span> = <span class="cv-ilab">Insert:</span> <span class="cv-v">{{currentUser}}</span></div><div class="cv-irow"><span class="cv-icol">11- tz_minutes</span> = <span class="cv-ilab">Insert:</span> request.tzMinutes<span class="cv-cmt"> -- NEW</span></div><div class="cv-irow"><span class="cv-icol">12- redeem_point_limit_per_txn</span> = <span class="cv-ilab">Insert:</span> request.redeemPointLimitPerTxn<span class="cv-cmt"> -- NEW. NULL when not sent</span></div><div class="cv-irow"><span class="cv-icol">13- redeem_point_limit_per_day</span> = <span class="cv-ilab">Insert:</span> request.redeemPointLimitPerDay<span class="cv-cmt"> -- NEW. NULL when not sent</span></div></div></div></div></div></div></div></div><div class="cv-frame cv-card cv-flowcard" id="f-edit" data-edges='[["0", "1"], ["1", "1.1"], ["1", "1.2"], ["1.1", "2"]]'><svg class="cv-edges" aria-hidden="true"></svg><div class="cv-cleft cv-sel"><div class="cv-spill">Story 4</div><div class="cv-ctitle">API</div><div class="cv-cname">POST /admin/program/edit</div></div><div class="cv-cright cv-flowpanel"><div class="cv-fhead cv-sel"><span class="cv-tpill big">Smart CRM</span><span class="cv-ftitle">Admin API (change): <span class="cv-fname">POST /admin/program/edit</span></span></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step free" data-step="f-edit:0"><div class="cv-bslot"><div class="cv-badge">0</div></div><div class="cv-body cv-sel"><div class="cv-title"><span class="cv-i0">What this change does</span><br>• The existing API <code>POST /admin/program/edit</code> saves the whole program form (every field is sent every time)<br>• Add the same 3 fields as <code>program/add</code>. A limit sent as null removes that limit (the column becomes NULL)<br>• Nothing else in this API changes: the <code>updateDateTs</code> lock, program name check, currency lock and the response stay as today<div class="cv-ins"><div class="cv-ihead">Request (the 3 last fields are new)</div><div class="cv-irow multi">{
+  "id": 1301,
+  "updateDateTs": 1764640800000,
+  "programName": "HSB Loyalty",
+  "programDescription": "HSB client loyalty program",
+  "cashCurrency": "USD",
+  "displayHideBookType": 0,
+  "enabled": 1,
+  "tzMinutes": 420,
+  "redeemPointLimitPerTxn": 100000,
+  "redeemPointLimitPerDay": 150000
+}</div></div></div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step  hasbody" data-step="f-edit:1"><div class="cv-bslot"><div class="cv-badge">1</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: validate the 3 new fields</div><div class="cv-ins"><div class="cv-ihead">New request fields and their checks</div><div class="cv-irow"><span class="cv-icol">1- <code class="cv-key">request.tzMinutes</code> <code>Integer @NotNull @Min(-720) @Max(840)</code></span><div class="cv-desc"><div class="cv-crit">null → <code class="cv-err">ERROR_FIELD_REQUIRED</code></div><div class="cv-crit">decimal (e.g. 420.5) → <code class="cv-err">ERROR_FIELD_NOT_WHOLE_NUMBER</code></div><div class="cv-crit">outside −720 … 840 → <code class="cv-err">ERROR_FIELD_OUT_OF_RANGE</code> <code>{min: -720, max: 840}</code></div><div class="cv-crit">not a multiple of 15 → <code class="cv-err">ERROR_TZ_MINUTES_NOT_MULTIPLE_OF_15</code>: add this check to <code>firstEditFieldError</code>, after its last existing check</div></div></div><div class="cv-irow"><span class="cv-icol">2- <code class="cv-key">request.redeemPointLimitPerTxn</code> <code>Long @Min(1) @Max(100000000)</code></span><div class="cv-desc"><div class="cv-crit">null or not sent = no limit → saved as NULL</div><div class="cv-crit">decimal → <code class="cv-err">ERROR_FIELD_NOT_WHOLE_NUMBER</code></div><div class="cv-crit">outside 1 … 100000000 → <code class="cv-err">ERROR_FIELD_OUT_OF_RANGE</code> <code>{min: 1, max: 100000000}</code></div></div></div><div class="cv-irow"><span class="cv-icol">3- <code class="cv-key">request.redeemPointLimitPerDay</code> <code>Long @Min(1) @Max(100000000)</code></span><div class="cv-desc"><div class="cv-crit">same as <code class="cv-key">redeemPointLimitPerTxn</code></div><div class="cv-crit">no cross-check between the 2 limits</div></div></div></div></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step " data-step="f-edit:1.1"><div class="cv-bslot"><div class="cv-badge">1.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF valid<br>→ continue as today, then go to step 2</div></div></div></div><div class="cv-lane"><div class="cv-step end" data-step="f-edit:1.2"><div class="cv-bslot"><div class="cv-badge">1.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF not valid<br>→ return <code class="cv-err">ERROR_INVALID_FIELDS</code> with this 1 error in <code>result.errors</code> (<code>[{field, code, params}]</code>)</div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step end hasbody" data-step="f-edit:2"><div class="cv-bslot"><div class="cv-badge">2</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: update the program with the 3 new columns<br>Add them to the SQL of <code>updateAdminProgram</code> always, also when the value is null: null must be written as NULL, otherwise a limit can never be removed (do not use <code>updateById</code> or <code>&lt;if test&gt;</code>). The response stays as today</div><div class="cv-ins"><div class="cv-ihead">Update row in point_program<br>(WHERE id = request.id)</div><div class="cv-irow"><span class="cv-icol">1- program_name</span> = <span class="cv-ilab">Set:</span> request.programName</div><div class="cv-irow"><span class="cv-icol">2- program_description</span> = <span class="cv-ilab">Set:</span> request.programDescription</div><div class="cv-irow"><span class="cv-icol">3- cash_currency</span> = <span class="cv-ilab">Set:</span> request.cashCurrency</div><div class="cv-irow"><span class="cv-icol">4- display_hide_book_type</span> = <span class="cv-ilab">Set:</span> request.displayHideBookType</div><div class="cv-irow"><span class="cv-icol">5- enabled</span> = <span class="cv-ilab">Set:</span> request.enabled</div><div class="cv-irow"><span class="cv-icol">6- update_user</span> = <span class="cv-ilab">Set:</span> <span class="cv-v">{{currentUser}}</span></div><div class="cv-irow"><span class="cv-icol">7- update_date</span> = <span class="cv-ilab">Set:</span> now()</div><div class="cv-irow"><span class="cv-icol">8- tz_minutes</span> = <span class="cv-ilab">Set:</span> request.tzMinutes<span class="cv-cmt"> -- NEW</span></div><div class="cv-irow"><span class="cv-icol">9- redeem_point_limit_per_txn</span> = <span class="cv-ilab">Set:</span> request.redeemPointLimitPerTxn<span class="cv-cmt"> -- NEW. null → NULL (limit removed)</span></div><div class="cv-irow"><span class="cv-icol">10- redeem_point_limit_per_day</span> = <span class="cv-ilab">Set:</span> request.redeemPointLimitPerDay<span class="cv-cmt"> -- NEW. null → NULL (limit removed)</span></div></div></div></div></div></div></div></div><div class="cv-frame cv-card cv-flowcard" id="f-get" data-edges='[["0", "1"]]'><svg class="cv-edges" aria-hidden="true"></svg><div class="cv-cleft cv-sel"><div class="cv-spill">Story 5</div><div class="cv-ctitle">API</div><div class="cv-cname">GET /admin/program/get</div></div><div class="cv-cright cv-flowpanel"><div class="cv-fhead cv-sel"><span class="cv-tpill big">Smart CRM</span><span class="cv-ftitle">Admin API (change): <span class="cv-fname">GET /admin/program/get</span></span></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step free" data-step="f-get:0"><div class="cv-bslot"><div class="cv-badge">0</div></div><div class="cv-body cv-sel"><div class="cv-title"><span class="cv-i0">What this change does</span><br>• The existing API <code>GET /admin/program/get?id=</code> returns 1 program for the view / edit form<br>• Return the 3 new values, so the form can show them and send them back to <code>program/edit</code><br>• Nothing else in this API changes</div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step end hasbody" data-step="f-get:1"><div class="cv-bslot"><div class="cv-badge">1</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: return <code>tz_minutes</code>, <code>redeem_point_limit_per_txn</code>, <code>redeem_point_limit_per_day</code> of the program<br>The existing query already reads <code>p.*</code> from <span class="cv-tb">point_program</span>: add the 3 fields to <code>PointProgramDetailVo</code> only (<code>/admin/program/list</code> stays unchanged)</div><div class="cv-ins"><div class="cv-ihead">New fields in response (null = no limit)</div><div class="cv-irow multi">{
+  "tzMinutes": 420,
+  "redeemPointLimitPerTxn": 100000,
+  "redeemPointLimitPerDay": null
+}</div></div></div></div></div></div></div></div><div class="cv-frame cv-card cv-flowcard" id="f-redeem" data-edges='[["0", "1"], ["1", "1.1"], ["1", "1.2"], ["1.1", "2"], ["2", "2.1"], ["2", "2.2"], ["2.2", "3"], ["3", "3.1"], ["3", "3.2"], ["3.1", "4"], ["4", "4.1"], ["4", "4.2"]]'><svg class="cv-edges" aria-hidden="true"></svg><div class="cv-cleft cv-sel"><div class="cv-spill">Story 6</div><div class="cv-ctitle">API</div><div class="cv-cname">POST /api/point/redeem-point</div></div><div class="cv-cright cv-flowpanel"><div class="cv-fhead cv-sel"><span class="cv-tpill big">Partner</span><span class="cv-ftitle">Partner API (change): <span class="cv-fname">POST /api/point/redeem-point</span></span></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step free" data-step="f-redeem:0"><div class="cv-bslot"><div class="cv-badge">0</div></div><div class="cv-body cv-sel"><div class="cv-title"><span class="cv-i0">What this change does</span><br>• The existing partner API <code>POST /api/point/redeem-point</code> deducts Coin when the client redeems a gift at a partner<br>• The 2 limits now come from the client's program (tab 1 → 1.1) instead of the partner config. The daily total counts every partner, in the program timezone<br>• <code>singleLimit</code> / <code>dailyLimit</code> of the partner config are no longer read: remove them from <code>PartnerConfig</code> and <code>loadPartnerConfig</code><br>• Nothing else changes: the checks before <code>//step3</code>, the insufficient-points check, the deduction, the snapshot, and the 2 error messages returned to the partner</div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step  hasbody" data-step="f-redeem:1"><div class="cv-bslot"><div class="cv-badge">1</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: <span class="cv-q">Query 1</span> = the limits of the client's program<br>Put it where the existing <code>//step3</code> single-limit check is (after the <code>invalid partner</code> and <code>invalid amount</code> checks)</div><pre class="sql"><span class="sc">-- Query 1: the limits of the client's program</span>
+<span class="sc">-- the client's group = the same lookup as getGroupCodeByClientId (latest crm_customer_base row)</span>
+<span class="sk">SELECT</span>
+   b.tz_minutes,
+   b.redeem_point_limit_per_txn,       <span class="sc">-- NULL = no limit</span>
+   b.redeem_point_limit_per_day        <span class="sc">-- NULL = no limit</span>
+<span class="sk">FROM</span> promo_client_group <span class="sk">AS</span> a
+  <span class="sk">INNER</span> <span class="sk">JOIN</span> point_program <span class="sk">AS</span> b <span class="sk">ON</span> b.id = a.promo_config_id
+<span class="sk">WHERE</span> a.promo_table = <span class="ss">'point_program'</span>
+  <span class="sk">AND</span> a.client_group = (<span class="sk">SELECT</span> group_code
+                        <span class="sk">FROM</span> crm_customer_base
+                        <span class="sk">WHERE</span> client_id = <span class="sv">{{clientId}}</span> <span class="sk">AND</span> deleted = <span class="sn">0</span>
+                        <span class="sk">ORDER</span> <span class="sk">BY</span> id <span class="sk">DESC</span>
+                        <span class="sk">LIMIT</span> <span class="sn">1</span>)
+<span class="sk">LIMIT</span> <span class="sn">1</span>
+<span class="sc">-- no filter on a.enabled / b.enabled: the limits apply even when the program or its group link is switched off</span>
+<span class="sc">-- a group has at most 1 program link (enabled or not), so LIMIT 1 is safe</span></pre></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step " data-step="f-redeem:1.1"><div class="cv-bslot"><div class="cv-badge">1.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <span class="cv-q">Query 1</span> returns 1 row<br>→ go to step 2</div></div></div></div><div class="cv-lane"><div class="cv-step end" data-step="f-redeem:1.2"><div class="cv-bslot"><div class="cv-badge">1.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <span class="cv-q">Query 1</span> returns 0 rows (the client's group has no program)<br>→ no limit check at all: <code>//step4</code> → insufficient-points check → <code>//step6</code></div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step " data-step="f-redeem:2"><div class="cv-bslot"><div class="cv-badge">2</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: check the limit for one redemption (<code>{{deduct}}</code> = <code>req.getConvertedAmount()</code>)</div></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step end" data-step="f-redeem:2.1"><div class="cv-bslot"><div class="cv-badge">2.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query1.redeem_point_limit_per_txn</code> IS NOT NULL AND <code>{{deduct}}</code> &gt; <code>query1.redeem_point_limit_per_txn</code><br>→ return failed <code>single transaction limit exceeded</code> + Telegram alert, as today (with the program limit)</div></div></div></div><div class="cv-lane"><div class="cv-step " data-step="f-redeem:2.2"><div class="cv-bslot"><div class="cv-badge">2.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query1.redeem_point_limit_per_txn</code> IS NULL, or <code>{{deduct}}</code> ≤ it<br>→ <code>//step4</code> and the insufficient-points check as today → then step 3</div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step  hasbody" data-step="f-redeem:3"><div class="cv-bslot"><div class="cv-badge">3</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: check the daily limit<br>Put it where the existing <code>//step5</code> is</div><div class="cv-warn"><div class="cv-wtitle">Important, before you code this step</div><div>⚠️ Keep this check after <code>listAvailableForUpdate</code> (the client's lots locked FOR UPDATE), like today: 2 redemptions of the same client, from any partner, then run one after the other, so <span class="cv-q">Query 2</span> sees the other one.</div></div></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step " data-step="f-redeem:3.1"><div class="cv-bslot"><div class="cv-badge">3.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query1.redeem_point_limit_per_day</code> IS NOT NULL<br>→ go to step 4</div></div></div></div><div class="cv-lane"><div class="cv-step end" data-step="f-redeem:3.2"><div class="cv-bslot"><div class="cv-badge">3.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query1.redeem_point_limit_per_day</code> IS NULL<br>→ no daily limit: go to <code>//step6</code></div></div></div></div></div><div class="cv-row"><div class="cv-note cv-sel"></div><div class="cv-lane"><div class="cv-step  hasbody" data-step="f-redeem:4"><div class="cv-bslot"><div class="cv-badge">4</div></div><div class="cv-body cv-sel"><div class="cv-title">Goal: <span class="cv-q">Query 2</span> = the Coin the client already redeemed today</div><pre class="sql lb">Today's window, computed in Java like getUsedTodayPoint does today (WIB replaced by the program timezone):
+  zone       = ZoneOffset.<span class="sf">ofTotalSeconds</span>(query1.tz_minutes * <span class="sn">60</span>)
+  localToday = now.<span class="sf">toInstant</span>().<span class="sf">atZone</span>(zone).<span class="sf">toLocalDate</span>()      <span class="sc">-- now = the same `now` as //step4</span>
+  dayStart   = <span class="sy">Date</span>.<span class="sk">from</span>(localToday.<span class="sf">atStartOfDay</span>(zone).<span class="sf">toInstant</span>())
+  dayEnd     = <span class="sy">Date</span>.<span class="sk">from</span>(localToday.<span class="sf">plusDays</span>(<span class="sn">1</span>).<span class="sf">atStartOfDay</span>(zone).<span class="sf">toInstant</span>())
+<span class="sc">-- e.g. now = 2026-12-03 15:00:00 UTC, tz_minutes = 420 -&gt; local 2026-12-03 22:00:00</span>
+<span class="sc">--      -&gt; dayStart = 2026-12-02 17:00:00 UTC, dayEnd = 2026-12-03 17:00:00 UTC</span></pre><pre class="sql"><span class="sc">-- Query 2: Coin the client already redeemed today, from every partner</span>
+<span class="sc">-- = the existing sumDailyRedeemed with the external_system filter removed</span>
+<span class="sk">SELECT</span> <span class="sf">COALESCE</span>(<span class="sf">SUM</span>(coin_amount), <span class="sn">0</span>) <span class="sk">AS</span> used_today
+<span class="sk">FROM</span> point_redemption_transaction
+<span class="sk">WHERE</span> client_id = <span class="sv">{{clientId}}</span>
+  <span class="sk">AND</span> status = <span class="sn">1</span>                       <span class="sc">-- 1 = redeemed. 2 = refunded, not counted</span>
+  <span class="sk">AND</span> create_date &gt;= <span class="sv">{{dayStart}}</span>
+  <span class="sk">AND</span> create_date &lt;  <span class="sv">{{dayEnd}}</span>
+  <span class="sk">AND</span> id &lt;&gt; <span class="sv">{{redeemTrxId}}</span>            <span class="sc">-- redeemTrx.getId(): the row of this request, inserted at //step4</span></pre></div></div></div></div><div class="cv-row fork"><div class="cv-note cv-sel"></div><div class="cv-lane half"><div class="cv-step end" data-step="f-redeem:4.1"><div class="cv-bslot"><div class="cv-badge">4.1</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query2.used_today</code> + <code>{{deduct}}</code> &gt; <code>query1.redeem_point_limit_per_day</code><br>→ delete the redemption row, Telegram alert, return failed <code>daily limit exceeded</code>, as today</div></div></div></div><div class="cv-lane"><div class="cv-step end" data-step="f-redeem:4.2"><div class="cv-bslot"><div class="cv-badge">4.2</div></div><div class="cv-body cv-sel"><div class="cv-title">IF <code>query2.used_today</code> + <code>{{deduct}}</code> ≤ <code>query1.redeem_point_limit_per_day</code><br>→ go to <code>//step6</code></div></div></div></div></div></div></div></div>
+  <div class="cv-nav"><button type="button" class="cv-navbtn">☰ Stories</button><div class="cv-navlist"><button type="button" data-frame="f-s1">Story 1: Add Column (ALTER) · point_program</button><button type="button" data-frame="f-s2">Story 2: Index (suggestion) · point_redemption_transaction</button><button type="button" data-frame="f-add">Story 3: Create program · POST /admin/program/add</button><button type="button" data-frame="f-edit">Story 4: Edit program · POST /admin/program/edit</button><button type="button" data-frame="f-get">Story 5: Get program · GET /admin/program/get</button><button type="button" data-frame="f-redeem">Story 6: Redeem Coin · POST /api/point/redeem-point</button></div></div>
+  <div class="cv-zoom">
+    <button type="button" data-z="out" title="Zoom out">−</button>
+    <button type="button" data-z="100" class="cv-pct" title="Zoom to 100%">100%</button>
+    <button type="button" data-z="in" title="Zoom in">+</button>
+    <button type="button" data-z="fit" title="Fit all frames">Fit</button>
+  </div>
+  <div class="cv-help">Drag empty space to move · Scroll to pan (Shift = sideways) · Ctrl + scroll or pinch to zoom · Hold Space + drag anywhere</div>
+</div>
+</section>
+</div>
+<script>
+(function () {
+  var btns = document.querySelectorAll('.tabs button');
+  function activate(id, writeHash) {
+    btns.forEach(function (b) {
+      var on = b.dataset.tab === id;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      var p = document.getElementById(b.dataset.tab);
+      if (p) p.classList.toggle('on', on);
+    });
+    if (writeHash) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
+  }
+  function go(hash) {                     // hash = a tab id, or an anchor inside a tab (e.g. #d-2-1)
+    var id = (hash || '').replace(/^#/, '');
+    if (!id) return false;
+    var el = document.getElementById(id);
+    if (!el) return false;
+    if (el.classList.contains('panel')) { activate(id, false); window.scrollTo(0, 0); return true; }
+    var panel = el.closest('.panel');
+    if (!panel) return false;
+    activate(panel.id, false);            // switch to the tab that holds the anchor...
+    el.scrollIntoView();                  // ...then jump to it
+    return true;
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { activate(b.dataset.tab, true); }); });
+  window.addEventListener('hashchange', function () { go(location.hash); });
+  go(location.hash);                       // deep-link on load (tab or anchor)
+})();
+
+(function () {
+  var S = { x: 40, y: 40, s: 1 }, view = null, world = null, drag = null, space = false;
+  function apply() {
+    world.style.transform = 'translate(' + S.x + 'px,' + S.y + 'px) scale(' + S.s + ')';
+    var p = view.querySelector('.cv-pct'); if (p) p.textContent = Math.round(S.s * 100) + '%';
+  }
+  function zoomAt(f, cx, cy) {
+    var s2 = Math.min(3, Math.max(0.15, S.s * f));
+    S.x = cx - (cx - S.x) * (s2 / S.s); S.y = cy - (cy - S.y) * (s2 / S.s); S.s = s2; apply();
+  }
+  function fitHeight() {
+    if (!view) return;
+    var top = view.getBoundingClientRect().top + window.scrollY;
+    view.style.height = Math.max(320, window.innerHeight - top) + 'px';
+  }
+  // mũi tên: tính theo vị trí ô số (toạ độ trong frame, chưa nhân scale)
+  function edges(frame) {
+    var svg = frame.querySelector('.cv-edges'), list = JSON.parse(frame.dataset.edges || '[]');
+    if (!svg) return;
+    var fr = frame.getBoundingClientRect(), k = S.s;
+    svg.setAttribute('width', frame.offsetWidth); svg.setAttribute('height', frame.offsetHeight);
+    function box(id) {
+      var b = frame.querySelector('[data-step="' + frame.id + ':' + id + '"] .cv-badge');
+      if (!b) return null;
+      var r = b.getBoundingClientRect();
+      return { cx: (r.left + r.width / 2 - fr.left) / k, top: (r.top - fr.top) / k, bot: (r.bottom - fr.top) / k };
+    }
+    var R = 14, back = '', nLeft = 0, segs = {}, heads = {};   // segs/heads: color -> path
+    // group DEFAULT forward edges by target so several arrows into one step fan apart (alt edges go to the left margin)
+    var byTarget = {};
+    list.forEach(function (ed) {
+      if (ed[2] === 'alt' || ed[2] === 'alt2') return;
+      var a = box(ed[0]), b = box(ed[1]); if (!a || !b || b.top < a.bot) return;
+      (byTarget[ed[1]] = byTarget[ed[1]] || []).push(ed);
+    });
+    list.forEach(function (ed) {
+      var a = box(ed[0]), b = box(ed[1]); if (!a || !b) return;
+      var srcStep = frame.querySelector('[data-step="' + frame.id + ':' + ed[0] + '"]');
+      var x1 = a.cx, y1 = a.bot, x2 = b.cx, y2 = b.top - 3;
+      if (b.top < a.bot) {   // loop back up: dashed on the left margin
+        var bx = Math.min(a.cx, b.cx) - 100 - 42 * (nLeft++), ya = a.top + 20, yb = b.top + 20;
+        var bcol = ed[2] === 'outer' ? '#fb923c' : '#4ade80';
+        back += '<path d="M' + (a.cx - 24) + ' ' + ya + 'H' + bx + 'V' + yb + 'H' + (b.cx - 26) + '" fill="none" stroke="' + bcol + '" stroke-width="2.5" stroke-dasharray="7 6"/>' +
+                '<path d="M' + (b.cx - 35) + ' ' + (yb - 7) + 'L' + (b.cx - 26) + ' ' + yb + 'L' + (b.cx - 35) + ' ' + (yb + 7) + '" fill="none" stroke="' + bcol + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        return;
+      }
+      if (ed[2] === 'alt' || ed[2] === 'alt2') {   // forward skip: run down the LEFT margin, enter target from its left
+        var lcol = ed[2] === 'alt' ? '#c084fc' : '#f472b6';
+        var mx = Math.min(a.cx, b.cx) - 100 - 42 * (nLeft++), yB = b.bot - 13, bx2 = b.cx - 22;
+        segs[lcol] = (segs[lcol] || '') + 'M' + a.cx + ' ' + y1 + 'V' + (y1 + 14) + 'H' + mx + 'V' + yB + 'H' + bx2;
+        heads[lcol] = (heads[lcol] || '') + 'M' + (bx2 - 9) + ' ' + (yB - 7) + 'L' + bx2 + ' ' + yB + 'L' + (bx2 - 9) + ' ' + (yB + 7);
+        return;
+      }
+      // default forward: lane routing (arrows into the same step merge at its top-center)
+      var col = '#22d3ee', dseg;
+      if (Math.abs(x1 - x2) < 1) { dseg = 'M' + x1 + ' ' + y1 + 'V' + y2; }
+      else {
+        var srcBot = srcStep ? (srcStep.getBoundingClientRect().bottom - fr.top) / k : y1;
+        var ym = x2 > x1 ? (Math.max(y1, srcBot) + y2) / 2 : y2 - 48, dir = x2 > x1 ? 1 : -1;
+        dseg = 'M' + x1 + ' ' + y1 + 'V' + (ym - R) + 'Q' + x1 + ' ' + ym + ' ' + (x1 + dir * R) + ' ' + ym +
+               'H' + (x2 - dir * R) + 'Q' + x2 + ' ' + ym + ' ' + x2 + ' ' + (ym + R) + 'V' + y2;
+      }
+      segs[col] = (segs[col] || '') + dseg;
+      var hy = b.top - 4;
+      heads[col] = (heads[col] || '') + 'M' + (x2 - 8) + ' ' + (hy - 9) + 'L' + x2 + ' ' + hy + 'L' + (x2 + 8) + ' ' + (hy - 9);
+    });
+    var out = '';
+    Object.keys(segs).forEach(function (c) { out += '<path d="' + segs[c] + '" fill="none" stroke="' + c + '" stroke-width="3"/>'; });
+    Object.keys(heads).forEach(function (c) { out += '<path d="' + heads[c] + '" fill="none" stroke="' + c + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'; });
+    svg.innerHTML = out + back;
+  }
+  function fitAll() {
+    var vw = view.clientWidth, vh = view.clientHeight, w = world.scrollWidth, h = world.scrollHeight;
+    S.s = Math.min(1, Math.max(0.15, Math.min((vw - 80) / w, (vh - 80) / h)));
+    S.x = 40; S.y = 40; apply();
+  }
+  function goFrame(id) {
+    var f = document.getElementById(id); if (!f) return;
+    S.s = Math.min(1, (view.clientWidth - 80) / f.offsetWidth); S.x = 40 - f.offsetLeft * S.s; S.y = 40 - f.offsetTop * S.s; apply();
+  }
+  function init() {
+    var v = document.querySelector('#canvas.on .cv-view');
+    if (!v || v.dataset.ready) return;
+    v.dataset.ready = '1'; view = v; world = v.querySelector('.cv-world');
+    fitHeight();
+    S.s = Math.min(1, Math.max(0.15, (view.clientWidth - 80) / world.scrollWidth)); apply();
+    var draw = function () { view.querySelectorAll('.cv-frame[data-edges], .cv-scope').forEach(edges); };
+    draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    view.addEventListener('wheel', function (ev) {
+      if (ev.target.closest('.cv-ai')) return;                      // danh sách / hướng dẫn tự cuộn
+      ev.preventDefault();
+      var r = view.getBoundingClientRect();
+      if (ev.ctrlKey || ev.metaKey) { zoomAt(Math.exp(-Math.max(-40, Math.min(40, ev.deltaY)) * 0.006), ev.clientX - r.left, ev.clientY - r.top); return; }
+      var dx = ev.deltaX, dy = ev.deltaY;
+      if (ev.shiftKey && !dx) { dx = dy; dy = 0; }
+      S.x -= dx; S.y -= dy; apply();
+    }, { passive: false });
+    view.addEventListener('pointerdown', function (ev) {
+      if (ev.button !== 0 || ev.target.closest('.cv-nav, .cv-zoom, .cv-help, .cv-ai')) return;
+      if (!space && ev.target.closest('.cv-sel')) return;          // trên chữ: để bôi đen / copy
+      drag = { x: ev.clientX, y: ev.clientY, sx: S.x, sy: S.y };
+      view.classList.add('panning'); view.setPointerCapture(ev.pointerId); ev.preventDefault();
+    });
+    view.addEventListener('pointermove', function (ev) {
+      if (!drag) return;
+      S.x = drag.sx + ev.clientX - drag.x; S.y = drag.sy + ev.clientY - drag.y; apply();
+    });
+    function end() { drag = null; view.classList.remove('panning'); }
+    view.addEventListener('pointerup', end); view.addEventListener('pointercancel', end);
+    view.addEventListener('click', function (ev) {
+      var z = ev.target.closest('[data-z]'), fb = ev.target.closest('[data-frame]');
+      var cx = view.clientWidth / 2, cy = view.clientHeight / 2;
+      if (z) {
+        if (z.dataset.z === 'in') zoomAt(1.25, cx, cy);
+        else if (z.dataset.z === 'out') zoomAt(0.8, cx, cy);
+        else if (z.dataset.z === '100') zoomAt(1 / S.s, cx, cy);
+        else fitAll();
+      }
+      if (fb) { goFrame(fb.dataset.frame); fb.closest('.cv-nav').classList.remove('open'); }
+      if (ev.target.closest('.cv-navbtn')) view.querySelector('.cv-nav').classList.toggle('open');
+      var ai = view.querySelector('.cv-ai');
+      if (ev.target.closest('.cv-aibtn')) ai.classList.toggle('open');
+      if (ev.target.closest('.cv-aiguidebtn')) { var g = ai.querySelector('.cv-aiguide'); g.hidden = !g.hidden; ai.classList.toggle('guide', !g.hidden); }
+    });
+  }
+  window.addEventListener('keydown', function (ev) {
+    if (ev.code === 'Space' && view && document.querySelector('#canvas.on') && !/INPUT|SELECT|TEXTAREA/.test(ev.target.tagName)) {
+      space = true; view.classList.add('space'); ev.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', function (ev) { if (ev.code === 'Space') { space = false; if (view) view.classList.remove('space'); } });
+  window.addEventListener('resize', fitHeight);
+  window.addEventListener('scroll', fitHeight, { passive: true });
+  document.addEventListener('click', function () { requestAnimationFrame(init); });
+  window.addEventListener('load', function () { setTimeout(init, 0); });
+  var langSel = document.getElementById('lang');   // đổi ngôn ngữ = dựng lại DOM: khởi tạo lại canvas
+  if (langSel) langSel.addEventListener('change', function () { requestAnimationFrame(init); });
+})();
+
+(function () {
+  var pop = null, pinned = false, hideT = null, curBtn = null;
+  function ensure() {
+    if (pop) return pop;
+    pop = document.createElement('div'); pop.className = 'tl-pop'; pop.hidden = true;
+    pop.innerHTML = '<div class="tl-pophead"><span class="tl-poptitle"></span>' +
+                    '<button type="button" class="tl-popx" aria-label="Close">×</button></div><div class="tl-popbody"></div>';
+    document.body.appendChild(pop);
+    pop.addEventListener('mouseenter', function () { clearTimeout(hideT); });
+    pop.addEventListener('mouseleave', function () { if (!pinned) hideT = setTimeout(hide, 150); });
+    pop.querySelector('.tl-popx').addEventListener('click', function () { pinned = false; hide(); });
+    return pop;
+  }
+  function place(btn) {
+    var r = btn.getBoundingClientRect(), w = Math.min(1000, window.innerWidth - 32);
+    pop.style.width = w + 'px';
+    var x = r.right + 12; if (x + w > window.innerWidth - 16) x = Math.max(16, r.left - 12 - w);
+    var h = pop.offsetHeight, y = Math.min(r.top - 40, window.innerHeight - h - 16);
+    pop.style.left = x + 'px'; pop.style.top = Math.max(16, y) + 'px';
+  }
+  function show(btn) {
+    var tpl = document.querySelector('.tl-tpl[data-tl="' + btn.dataset.tl + '"]'); if (!tpl) return;
+    var p = ensure();
+    p.querySelector('.tl-popbody').innerHTML = tpl.innerHTML;
+    p.querySelector('.tl-poptitle').textContent = tpl.dataset.title;
+    p.classList.toggle('pinned', pinned); p.hidden = false;
+    if (curBtn) curBtn.classList.remove('on'); curBtn = btn; btn.classList.add('on');
+    place(btn);
+  }
+  function hide() { if (pop) pop.hidden = true; if (curBtn) curBtn.classList.remove('on'); curBtn = null; }
+  document.addEventListener('mouseover', function (ev) {
+    var b = ev.target.closest('.cv-qbtn'); if (!b || pinned) return;
+    clearTimeout(hideT); show(b);
+  });
+  document.addEventListener('mouseout', function (ev) {
+    var b = ev.target.closest('.cv-qbtn'); if (!b || pinned) return;
+    if (ev.relatedTarget && pop && pop.contains(ev.relatedTarget)) return;
+    hideT = setTimeout(hide, 150);
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('.cv-qbtn'); if (!b) return;
+    pinned = true; clearTimeout(hideT); show(b);
+  });
+  window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && pop && !pop.hidden) { pinned = false; hide(); } });
+})();
+</script>
+</body>
+</html>
