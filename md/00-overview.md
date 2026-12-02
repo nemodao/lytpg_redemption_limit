@@ -32,7 +32,7 @@ Story 1 (ALTER) before everything. Story 2 is a suggested index. Stories 3–5 c
   - `//step3`, `//step4`… = the step comments inside the existing `redeem()` code.
 
 ## 4. Key business rules (already decided)
-- NULL limit = no limit. A limit is a whole number from 1 to 100000000.
+- Limit 0 = no limit (column default 0). Otherwise a whole number from 1 to 100000000.
 - A redemption equal to the limit is allowed; only "more than" is rejected.
 - Daily total = Coin of the client's redemptions today with `status` = 1, from every partner. Refunded ones (`status` = 2) do not count.
 - "Today" = local day in the program's `tz_minutes`.

@@ -20,13 +20,13 @@ Goal: return `tz_minutes`, `redeem_point_limit_per_txn`, `redeem_point_limit_per
 
 The existing query already reads `p.*` from `point_program`: add the 3 fields to `PointProgramDetailVo` only (`/admin/program/list` stays unchanged)
 
-**New fields in response (null = no limit)**
+**New fields in response (0 = no limit)**
 
 ```json
 {
   "tzMinutes": 420,
   "redeemPointLimitPerTxn": 100000,
-  "redeemPointLimitPerDay": null
+  "redeemPointLimitPerDay": 0
 }
 ```
 

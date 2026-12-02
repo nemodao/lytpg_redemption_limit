@@ -26,8 +26,8 @@ Put it where the existing `//step3` single-limit check is (after the `invalid pa
 -- the client's group = the same lookup as getGroupCodeByClientId (latest crm_customer_base row)
 SELECT
    b.tz_minutes,
-   b.redeem_point_limit_per_txn,       -- NULL = no limit
-   b.redeem_point_limit_per_day        -- NULL = no limit
+   b.redeem_point_limit_per_txn,       -- 0 = no limit
+   b.redeem_point_limit_per_day        -- 0 = no limit
 FROM promo_client_group AS a
   INNER JOIN point_program AS b ON b.id = a.promo_config_id
 WHERE a.promo_table = 'point_program'
@@ -67,7 +67,7 @@ Next → step 2.1, step 2.2
 
 #### Step 2.1
 
-IF `query1.redeem_point_limit_per_txn` IS NOT NULL AND `{{deduct}}` > `query1.redeem_point_limit_per_txn`
+IF `query1.redeem_point_limit_per_txn` > 0 AND `{{deduct}}` > `query1.redeem_point_limit_per_txn`
 
 → return failed `single transaction limit exceeded` + Telegram alert, as today (with the program limit)
 
@@ -75,7 +75,7 @@ IF `query1.redeem_point_limit_per_txn` IS NOT NULL AND `{{deduct}}` > `query1.re
 
 #### Step 2.2
 
-IF `query1.redeem_point_limit_per_txn` IS NULL, or `{{deduct}}` ≤ it
+IF `query1.redeem_point_limit_per_txn` = 0, or `{{deduct}}` ≤ it
 
 → `//step4` and the insufficient-points check as today → then step 3
 
@@ -94,7 +94,7 @@ Next → step 3.1, step 3.2
 
 #### Step 3.1
 
-IF `query1.redeem_point_limit_per_day` IS NOT NULL
+IF `query1.redeem_point_limit_per_day` > 0
 
 → go to step 4
 
@@ -102,7 +102,7 @@ Next → step 4
 
 #### Step 3.2
 
-IF `query1.redeem_point_limit_per_day` IS NULL
+IF `query1.redeem_point_limit_per_day` = 0
 
 → no daily limit: go to `//step6`
 

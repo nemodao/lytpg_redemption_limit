@@ -9,7 +9,7 @@ Source: https://nemodao.github.io/lytpg_redemption_limit/ (tab 2 Logic / Canvas)
 
 **What this change does**
 - The existing API `POST /admin/program/edit` saves the whole program form (every field is sent every time)
-- Add the same 3 fields as `program/add`. A limit sent as null removes that limit (the column becomes NULL)
+- Add the same 3 fields as `program/add`. A limit sent as 0 (or null) removes that limit
 - Nothing else in this API changes: the `updateDateTs` lock, program name check, currency lock and the response stay as today
 
 **Request (the 3 last fields are new)**
@@ -42,11 +42,12 @@ Goal: validate the 3 new fields
   - decimal (e.g. 420.5) → `ERROR_FIELD_NOT_WHOLE_NUMBER`
   - outside −720 … 840 → `ERROR_FIELD_OUT_OF_RANGE` `{min: -720, max: 840}`
   - not a multiple of 15 → `ERROR_TZ_MINUTES_NOT_MULTIPLE_OF_15`: add this check to `firstEditFieldError`, after its last existing check
-- 2- `request.redeemPointLimitPerTxn` `Long @Min(1) @Max(100000000)`
-  - null or not sent = no limit → saved as NULL
+- 2- `request.redeemPointLimitPerTxn` `Long @Min(0) @Max(100000000)`
+  - null or not sent → saved as 0
+  - 0 = no limit
   - decimal → `ERROR_FIELD_NOT_WHOLE_NUMBER`
-  - outside 1 … 100000000 → `ERROR_FIELD_OUT_OF_RANGE` `{min: 1, max: 100000000}`
-- 3- `request.redeemPointLimitPerDay` `Long @Min(1) @Max(100000000)`
+  - outside 0 … 100000000 → `ERROR_FIELD_OUT_OF_RANGE` `{min: 0, max: 100000000}`
+- 3- `request.redeemPointLimitPerDay` `Long @Min(0) @Max(100000000)`
   - same as `redeemPointLimitPerTxn`
   - no cross-check between the 2 limits
 
@@ -72,9 +73,7 @@ IF not valid
 
 Goal: update the program with the 3 new columns
 
-Add the 3 fields (types of step 1) to `ProgramEditReqDto` and copy them into `PointProgram` in `PointProgramServiceImpl.editProgram` next to `setDisplayHideBookType`.
-
-Add them to the SQL of `updateAdminProgram` always, also when the value is null: null must be written as NULL, otherwise a limit can never be removed (do not use `updateById` or a MyBatis if-tag that skips null). The response stays as today
+Add the 3 fields (types of step 1) to `ProgramEditReqDto` and copy them into `PointProgram` in `PointProgramServiceImpl.editProgram` next to `setDisplayHideBookType`, and add them to the SQL of `updateAdminProgram`. The response stays as today
 
 **Update row in point_program (WHERE id = request.id)**
 
@@ -87,8 +86,8 @@ Add them to the SQL of `updateAdminProgram` always, also when the value is null:
 6- update_user = {{currentUser}}
 7- update_date = now()
 8- tz_minutes = request.tzMinutes -- NEW column
-9- redeem_point_limit_per_txn = request.redeemPointLimitPerTxn -- NEW. null → NULL (limit removed)
-10- redeem_point_limit_per_day = request.redeemPointLimitPerDay -- NEW. null → NULL (limit removed)
+9- redeem_point_limit_per_txn = request.redeemPointLimitPerTxn (null → 0) -- NEW column. 0 = no limit
+10- redeem_point_limit_per_day = request.redeemPointLimitPerDay (null → 0) -- NEW column. 0 = no limit
 ```
 
 *(this path ends here)*

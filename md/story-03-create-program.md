@@ -23,7 +23,7 @@ Source: https://nemodao.github.io/lytpg_redemption_limit/ (tab 2 Logic / Canvas)
   "clientGroup": "HSB_VIP",
   "tzMinutes": 420,
   "redeemPointLimitPerTxn": 100000,
-  "redeemPointLimitPerDay": null
+  "redeemPointLimitPerDay": 0
 }
 ```
 
@@ -40,11 +40,12 @@ Goal: validate the 3 new fields
   - decimal (e.g. 420.5) → `ERROR_FIELD_NOT_WHOLE_NUMBER`
   - outside −720 … 840 → `ERROR_FIELD_OUT_OF_RANGE` `{min: -720, max: 840}`
   - not a multiple of 15 → `ERROR_TZ_MINUTES_NOT_MULTIPLE_OF_15`: add this check to `firstAddFieldError`, after its last existing check
-- 2- `request.redeemPointLimitPerTxn` `Long @Min(1) @Max(100000000)`
-  - null or not sent = no limit → saved as NULL
+- 2- `request.redeemPointLimitPerTxn` `Long @Min(0) @Max(100000000)`
+  - null or not sent → saved as 0
+  - 0 = no limit
   - decimal → `ERROR_FIELD_NOT_WHOLE_NUMBER`
-  - outside 1 … 100000000 → `ERROR_FIELD_OUT_OF_RANGE` `{min: 1, max: 100000000}`
-- 3- `request.redeemPointLimitPerDay` `Long @Min(1) @Max(100000000)`
+  - outside 0 … 100000000 → `ERROR_FIELD_OUT_OF_RANGE` `{min: 0, max: 100000000}`
+- 3- `request.redeemPointLimitPerDay` `Long @Min(0) @Max(100000000)`
   - same as `redeemPointLimitPerTxn`
   - no cross-check between the 2 limits
 
@@ -86,8 +87,8 @@ Add the 3 fields (types of step 1) to `ProgramAddReqDto`, copy them into `PointP
 9- update_date = now()
 10- update_user = {{currentUser}}
 11- tz_minutes = request.tzMinutes -- NEW column
-12- redeem_point_limit_per_txn = request.redeemPointLimitPerTxn -- NEW. NULL when not sent
-13- redeem_point_limit_per_day = request.redeemPointLimitPerDay -- NEW. NULL when not sent
+12- redeem_point_limit_per_txn = request.redeemPointLimitPerTxn (null → 0) -- NEW column. 0 = no limit
+13- redeem_point_limit_per_day = request.redeemPointLimitPerDay (null → 0) -- NEW column. 0 = no limit
 ```
 
 *(this path ends here)*

@@ -10,17 +10,17 @@
 | Column | Type, default | Meaning |
 |---|---|---|
 | `tz_minutes` | int NOT NULL, 420 | **Already exists. Do not add it again.**<br>Program timezone, as an offset from UTC in minutes (420 = GMT+7).<br>New: editable through `program/add` and `program/edit`.<br>New: defines "one day" for `redeem_point_limit_per_day` = local 00:00:00 up to (not including) the next local 00:00:00. |
-| `redeem_point_limit_per_txn` | bigint, NULL | The most Coin a client can spend in **one** redemption.<br>NULL = no limit. Otherwise 1 … 100000000.<br>Request Coin > this value → rejected. Equal is allowed. |
-| `redeem_point_limit_per_day` | bigint, NULL | The most Coin a client can spend on redemptions in **one day**.<br>NULL = no limit. Otherwise 1 … 100000000.<br>Used today = Coin of the client's redemptions today, from all partners, refunded ones not counted.<br>Used today + request Coin > this value → rejected. Equal is allowed. |
+| `redeem_point_limit_per_txn` | bigint NOT NULL, 0 | The most Coin a client can spend in **one** redemption.<br>0 = no limit. Otherwise 1 … 100000000.<br>Request Coin > this value → rejected. Equal is allowed. |
+| `redeem_point_limit_per_day` | bigint NOT NULL, 0 | The most Coin a client can spend on redemptions in **one day**.<br>0 = no limit. Otherwise 1 … 100000000.<br>Used today = Coin of the client's redemptions today, from all partners, refunded ones not counted.<br>Used today + request Coin > this value → rejected. Equal is allowed. |
 
 DDL change (ALTER). Adds the 2 limit columns only.
 
 ```sql
 ALTER TABLE `point_program`
-  ADD COLUMN `redeem_point_limit_per_txn` bigint DEFAULT NULL
-    COMMENT '单笔兑换积分上限；NULL=不限制',
-  ADD COLUMN `redeem_point_limit_per_day` bigint DEFAULT NULL
-    COMMENT '每日兑换积分上限(按 tz_minutes 的当天计算，所有合作方合计，仅计 status=1)；NULL=不限制';
+  ADD COLUMN `redeem_point_limit_per_txn` bigint NOT NULL DEFAULT 0
+    COMMENT '单笔兑换积分上限；0=不限制',
+  ADD COLUMN `redeem_point_limit_per_day` bigint NOT NULL DEFAULT 0
+    COMMENT '每日兑换积分上限(按 tz_minutes 的当天计算，所有合作方合计，仅计 status=1)；0=不限制';
 ```
 
 ### 1.2 `point_redemption_transaction`: index (suggestion only)
